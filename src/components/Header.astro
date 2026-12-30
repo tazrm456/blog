@@ -1,0 +1,120 @@
+---
+import { getCollection } from 'astro:content';
+
+const currentPath = Astro.url.pathname;
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const recentPosts = posts.slice(0, 3);
+const categories = ['Refleksi', 'Teknologi', 'Belajar', 'Catatan'];
+---
+
+<header id="site-header" class="site-header">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+    <!-- Brand -->
+    <a href="/" class="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-neutral-950" data-cursor="hover">
+          <img
+      src="/images/logo.jpg"
+      alt="Logo TAZRM"
+      class="h-8 w-8 rounded-lg object-cover shadow-sm transition-transform duration-200 group-hover:scale-105"
+    />
+      <span class="font-display text-[15px] font-bold tracking-[-0.03em]">TAZRM</span>
+     
+    </a>
+
+    <!-- Navigation -->
+    <nav class="flex items-center gap-1 sm:gap-2" aria-label="Navigasi utama">
+      <a
+        href="/"
+        class={`rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+          currentPath === '/' ? 'bg-neutral-500 text-neutral-950' : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-950'
+        }`}
+        data-cursor="hover"
+      >
+        Beranda
+      </a>
+
+      <!-- Dropdown Menu -->
+      <div class="dropdown-trigger relative" data-dropdown>
+        <button
+          type="button"
+          class="flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-50 hover:text-neutral-950"
+          aria-expanded="false"
+          aria-haspopup="true"
+          data-dropdown-btn
+          data-cursor="hover"
+        >
+          <span>Jurnal</span>
+          <svg class="h-3.5 w-3.5 text-neutral-400 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+
+        <div class="dropdown-panel fixed inset-x-4 top-16 z-50 rounded-2xl border border-neutral-200 bg-white p-3 shadow-xl shadow-neutral-900/10 sm:absolute sm:inset-x-auto sm:left-1/2 sm:top-full sm:mt-2 sm:w-[420px] sm:-translate-x-1/2">
+          <div class="grid gap-3 sm:grid-cols-5">
+            <div class="sm:col-span-3">
+              <p class="px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+                Terbaru
+              </p>
+              <ul class="space-y-1">
+                {recentPosts.map((post) => (
+                  <li>
+                    <a
+                      href={`/blog/${post.id}`}
+                      class="block rounded-xl p-2 transition-colors hover:bg-neutral-50"
+                      data-cursor="hover"
+                    >
+                      <p class="line-clamp-1 text-sm font-medium text-neutral-900">
+                        {post.data.title}
+                      </p>
+                      <p class="line-clamp-1 text-xs text-neutral-500">
+                        {post.data.category}
+                      </p>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+           
+          </div>
+
+          <div class="mt-2 border-t border-neutral-100 pt-2">
+            <a
+              href="/blog"
+              class="flex items-center justify-between rounded-xl bg-neutral-50 px-3 py-2 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100 hover:text-neutral-950"
+              data-cursor="hover"
+            >
+              <span>Lihat semua arsip jurnal</span>
+              <span>→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <a
+        href="/tentang"
+        class={`hidden rounded-lg px-3 py-1.5 text-sm font-medium transition-colors sm:inline-flex ${
+          currentPath.startsWith('/tentang') ? 'bg-neutral-100 text-neutral-950' : 'text-neutral-600 hover:bg-neutral-50 hover:text-neutral-950'
+        }`}
+        data-cursor="hover"
+      >
+        Tentang
+      </a>
+    </nav>
+
+    <!-- Right Action -->
+    
+        <button
+      id="theme-toggle"
+      type="button"
+      aria-label="Ganti tema"
+      data-cursor="hover"
+      class="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200"
+    >
+      <span class="dark:hidden">🌙</span>
+      <span class="hidden dark:inline">☀️</span>
+    </button>
+  </div>
+</header>

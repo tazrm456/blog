@@ -1,0 +1,165 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const categories = ['Semua', 'Refleksi', 'Teknologi', 'Belajar', 'Catatan'];
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+}
+
+function estimateReadTime(body?: string) {
+  const words = (body || '').trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 180));
+}
+---
+
+<Layout title="Arsip Jurnal — TAZRM" description="Kumpulan seluruh tulisan, catatan belajar, dan refleksi pribadi.">
+  <section class="mx-auto max-w-5xl px-5 pb-24 pt-16 sm:px-8 sm:pt-20">
+    <div class="reveal text-center">
+      <p class="text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">
+        Arsip Lengkap
+      </p>
+      <h1 class="mt-2 font-display text-4xl font-extrabold tracking-[-0.04em] text-neutral-950 sm:text-5xl">
+        Semua Jurnal
+      </h1>
+      <p class="mx-auto mt-3 max-w-lg text-sm text-neutral-600 sm:text-base">
+        Untuk apa dicari jika ujung"nya hanya untuk dilupakan kembali?
+      </p>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="reveal mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between" style="--reveal-delay: 80ms;">
+      <div class="flex flex-wrap gap-2" id="category-filters">
+        {categories.map((cat) => (
+          <button
+            type="button"
+            data-filter={cat}
+            data-cursor="hover"
+            class={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all ${
+              cat === 'Semua'
+                ? 'border-neutral-950 bg-neutral-950 text-white'
+                : 'border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:text-neutral-950'
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div class="relative w-full sm:w-64">
+        <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" stroke-linecap="round" />
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Cari jurnal..."
+          class="w-full rounded-xl border border-neutral-200 bg-white py-2 pl-9 pr-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-500/15"
+        />
+      </div>
+    </div>
+
+    <!-- Posts List -->
+    <div id="posts-grid" class="mt-8 grid gap-5 md:grid-cols-2">
+      {posts.map((post, idx) => (
+        <article
+          class="reveal spotlight-card tilt-card group flex flex-col p-6"
+         style={`--reveal-delay: ${idx * 60}ms; ${
+  post.data.coverImage
+    ? `background: linear-gradient(rgba(10,10,13,0.55), rgba(10,10,13,0.72)), url('${post.data.coverImage}') center/cover no-repeat; color: #ffffff;`
+    : ''
+}`}
+          data-spotlight
+          data-tilt
+          data-post-card
+          data-category={post.data.category}
+          data-search={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase()}
+        >
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 font-medium text-violet-700">
+              {post.data.category}
+            </span>
+            <span class="text-neutral-400">{formatDate(post.data.pubDate)}</span>
+          </div>
+
+          <h2 class="mt-4 font-display text-xl font-bold tracking-[-0.03em] text-neutral-950 transition-colors group-hover:text-violet-700">
+            <a href={`/blog/${post.id}`} data-cursor="hover">
+              {post.data.title}
+            </a>
+          </h2>
+
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-neutral-600">
+            {post.data.description}
+          </p>
+
+          <div class="mt-5 flex items-center justify-between border-t border-neutral-100 pt-4 text-xs text-neutral-500">
+            <span>{estimateReadTime(post.body)} menit baca</span>
+            <a href={`/blog/${post.id}`} class="font-semibold text-neutral-900 group-hover:text-violet-700" data-cursor="hover">
+              Baca selengkapnya →
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <p id="empty-state" class="mt-12 hidden rounded-2xl border border-dashed border-neutral-300 bg-neutral-50 p-10 text-center text-sm text-neutral-500">
+      Tidak ada jurnal yang cocok dengan pencarian atau filter tersebut.
+    </p>
+  </section>
+
+  <script is:inline>
+    (function () {
+      const buttons = document.querySelectorAll('#category-filters [data-filter]');
+      const input = document.getElementById('search-input');
+      const cards = document.querySelectorAll('[data-post-card]');
+      const empty = document.getElementById('empty-state');
+
+      const params = new URLSearchParams(window.location.search);
+      let activeCategory = params.get('kategori') || 'Semua';
+
+      function updateUI() {
+        const query = (input ? input.value : '').trim().toLowerCase();
+        let visible = 0;
+
+        buttons.forEach((btn) => {
+          const isMatch = btn.getAttribute('data-filter') === activeCategory;
+          btn.className = isMatch
+            ? 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all border-neutral-950 bg-neutral-950 text-white'
+            : 'rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 hover:text-neutral-950';
+        });
+
+        cards.forEach((card) => {
+          const cat = card.getAttribute('data-category');
+          const text = card.getAttribute('data-search') || '';
+          const matchCat = activeCategory === 'Semua' || cat === activeCategory;
+          const matchText = !query || text.includes(query);
+          const show = matchCat && matchText;
+          card.classList.toggle('hidden', !show);
+          if (show) visible++;
+        });
+
+        if (empty) empty.classList.toggle('hidden', visible > 0);
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-filter') || 'Semua';
+          updateUI();
+        });
+      });
+
+      if (input) input.addEventListener('input', updateUI);
+      updateUI();
+    })();
+  </script>
+</Layout>

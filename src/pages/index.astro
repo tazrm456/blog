@@ -1,0 +1,170 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+
+const posts = (await getCollection('blog'))
+  .filter((p) => !p.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const latestPost = posts[0];
+const displayPosts = posts.slice(0, 3);
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function estimateReadTime(body?: string) {
+  const words = (body || '').trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(words / 180));
+}
+
+const pillars = [
+  {
+    name: 'ASTRO 5',
+    sub: 'Static-first engine',
+    icon: `<path d="M12 3 4 21h4.5l1.6-3.8h3.8l1.6 3.8H20L12 3zm0 6.2 1.2 4.8h-2.4L12 9.2z" stroke-width="1.6"/>`,
+  },
+  {
+    name: 'MARKDOWN',
+    sub: 'Zero manual HTML',
+    icon: `<rect x="3" y="5" width="18" height="14" rx="2" stroke-width="1.6"/><path d="M7 15V9l2.5 3L12 9v6m4-3v3m0 0-2-2m2 2 2-2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  {
+    name: 'REFLEKSI',
+    sub: 'Arsip jurnal personal',
+    icon: `<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+  {
+    name: 'INSTAN',
+    sub: 'Deploy gratis & cepat',
+    icon: `<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
+  },
+];
+---
+
+<Layout title="TAZRM — Jurnal & Catatan Pribadi">
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden px-5 pb-20 pt-20 sm:px-8 sm:pb-28 sm:pt-28">
+    <!-- Background Gambar -->
+    <img
+      src="/images/Sekapur sirih1.jpeg"
+      alt=""
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+    />
+    <!-- Lapisan overlay putih transparan agar teks tetap mudah dibaca -->
+    <div class="pointer-events-none absolute inset-0 bg-white/10 backdrop-blur-[2px]" aria-hidden="true"></div>
+
+    <!-- Konten (beri relative z-10 agar berada di atas gambar) -->
+    <div class="relative z-10 mx-auto max-w-4xl text-center">
+      <!-- Bold tight-kerned main title -->
+      <h1 class="reveal font-display text-5xl font-extrabold leading-[1.03] tracking-[-0.045em] text-amber-900 sm:text-7xl" style="--reveal-delay: 60ms;">
+        Alegori
+      </h1>
+
+      <!-- Centered concise description -->
+      <p class="reveal mx-auto mt-7 max-w-xl text-base leading-relaxed text- sm:text-lg" style="--reveal-delay: 120ms;">
+        2026... satu tahun berlalu lagi tanpa makna yang berarti. Lantas, apakah kita masih layak menjalani hidup seterusnya?...
+      </p>
+
+      <!-- High-contrast CTA Buttons (Magnetic) -->
+      <div class="reveal mt-10 flex flex-wrap items-center justify-center gap-3.5" style="--reveal-delay: 240ms;">
+        <a
+          href={latestPost ? `/blog/${latestPost.id}` : '/blog'}
+          class="magnetic-btn rounded-xl bg-neutral-950 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-neutral-950/15 hover:bg-neutral-800"
+          data-magnetic
+          data-cursor="hover"
+        >
+          <svg class="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Baca Jurnal Terbaru</span>
+        </a>
+
+        <a
+          href="/blog"
+          class="magnetic-btn rounded-xl border border-neutral-200 bg-white px-6 py-3 text-sm font-semibold text-neutral-900 shadow-sm hover:border-neutral-300 hover:bg-neutral-50"
+          data-magnetic
+          data-cursor="hover"
+        >
+          <svg class="h-4 w-4 text-neutral-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M4 6h16M4 12h16M4 18h10" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Jelajahi Arsip</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Featured Journals: Spotlight + Tilt Cards -->
+  <section class="mx-auto max-w-6xl px-5 py-24 sm:px-8">
+    <div class="reveal flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-violet-700">
+          Arsip Pilihan
+        </p>
+        <h2 class="mt-2 font-display text-3xl font-bold tracking-[-0.035em] text-neutral-950 sm:text-4xl">
+          Tulisan Terbaru
+        </h2>
+      </div>
+
+      <a
+        href="/blog"
+        class="inline-flex items-center gap-1.5 text-sm font-semibold text-neutral-600 transition-colors hover:text-neutral-950"
+        data-cursor="hover"
+      >
+        <span>Semua tulisan ({posts.length})</span>
+        <span>→</span>
+      </a>
+    </div>
+
+    <div class="mt-10 grid gap-6 md:grid-cols-3">
+      {displayPosts.map((post, idx) => (
+        <article
+          class="reveal spotlight-card tilt-card group flex flex-col p-6"
+          style={`--reveal-delay: ${idx * 80}ms;`}
+          data-spotlight
+          data-tilt
+        >
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 font-medium text-violet-700">
+              {post.data.category}
+            </span>
+            <span class="text-neutral-400">
+              {formatDate(post.data.pubDate)}
+            </span>
+          </div>
+
+          <h3 class="mt-5 font-display text-xl font-bold leading-snug tracking-[-0.03em] text-neutral-950 transition-colors group-hover:text-violet-700">
+            <a href={`/blog/${post.id}`} class="focus:outline-none" data-cursor="hover">
+              {post.data.title}
+            </a>
+          </h3>
+
+          <p class="mt-2.5 flex-1 text-sm leading-relaxed text-neutral-600">
+            {post.data.description}
+          </p>
+
+          <div class="mt-6 flex items-center justify-between border-t border-neutral-100 pt-4 text-xs text-neutral-500">
+            <span>{estimateReadTime(post.body)} menit baca</span>
+            <a
+              href={`/blog/${post.id}`}
+              class="inline-flex items-center gap-1 font-semibold text-neutral-900 transition-transform group-hover:translate-x-0.5 group-hover:text-violet-700"
+              data-cursor="hover"
+            >
+              Baca <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- Bottom Bordered Banner Card -->
+  
+</Layout>
